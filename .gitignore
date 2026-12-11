@@ -1,0 +1,10 @@
+*.vcxproj
+*.vcxproj.user
+*.vcxproj.filters
+
+.vs/
+
+/build/
+/out/
+CMakeCache.txt
+CMakeFiles/
