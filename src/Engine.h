@@ -6,6 +6,7 @@
 
 
 #include "Core/Logger.h"
+#include "Core/DataStructures.h"
 
 #include "Core/Maths/Transform.h"
 #include "Core/Maths/Vector2.h"
@@ -13,5 +14,6 @@
 #include "Scene/Grid.h"
 #include "Scene/Scene.h"
 #include "Scene/SceneSettings.h"
+
 
 #endif

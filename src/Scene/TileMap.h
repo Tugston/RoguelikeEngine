@@ -1,10 +1,18 @@
 #pragma once
 
+#include "../Core/DataStructures.h"
+
 typedef struct TileLayer TileLayer;
 
+/// <summary>
+/// 
+/// </summary>
 typedef struct TileMap {
-	TileLayer* layers;
+	int type;
 } TileMap;
 
-//Creates a tilemap and adds the base layer
+/// <summary>
+/// 
+/// </summary>
+/// <returns></returns>
 TileMap* CreateTileMap();
