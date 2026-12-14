@@ -39,7 +39,7 @@ void ApplicationStart(ApplicationConfig config)
 	worldTrnsfrm.scale = (Vector2f){ 6000, 6000 };
 	Engine_Context.scene = CreateScene(worldTrnsfrm, true);
 
-	Log(LOG_MSG, "Application Started Successfully! Calling Game Start...\n--------------------------------------------");
+	Log(LOG_MSG, "Application Started Successfully!\nCalling Game Start...\n--------------------------------------------");
 
 	if (config.start)
 		config.start(&Engine_Context);
