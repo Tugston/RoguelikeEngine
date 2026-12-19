@@ -1,8 +1,7 @@
 #ifndef APPLICATION_H
 #define APPLICATION_H
 
-#include <raylib.h>
-
+#include "TextureAtlas.h"
 #include "Maths/Vector2.h"
 
 #define DEBUG_MOVE_SPEED 125
@@ -20,7 +19,7 @@ typedef struct Scene Scene;
 typedef struct EngineContext {
 	Camera2D camera;
 	Scene* scene;
-	Texture2D textureAtlas;
+	TextureAtlas textureAtlas;
 } EngineContext;
 
 /// <summary>
@@ -30,7 +29,11 @@ typedef struct ApplicationConfig {
 	int maxFrameRate;
 	Vector2f windowSize;
 	const char* applicationName;
+
 	const char* textureSheetPath;
+	UINT8 texturePixelDimensions;
+
+	UINT32 tileScaleFactor;
 
 	//these are all optional to provide
 	void (*start)(EngineContext*);
@@ -59,7 +62,8 @@ void ApplicationDraw(ApplicationConfig config, float deltaTime);
 
 
 #ifdef EG_DEBUG
-void DebugUpdate(ApplicationConfig config, float dt);
+void DebugApplicationStart(ApplicationConfig config);
+void DebugApplicationUpdate(ApplicationConfig config, float dt);
 void DebugApplicationDraw(ApplicationConfig config, float dt);
 #endif
 

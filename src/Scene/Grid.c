@@ -4,6 +4,7 @@
 
 #include <raylib.h>
 #include <malloc.h>
+#include <math.h>
 
 static Vector2i32 GetCellPosition(int index);
 static Vector2f GetCellSize(Grid* grid);
@@ -12,7 +13,7 @@ static Vector2f GetCellSize(Grid* grid);
 #define DIMENSIONS	GlobalSceneSettings.dimensions
 #define AREA		GlobalSceneSettings.area
 
-Grid* GenerateGrid(Vector2i8 dimensions, Transform2f transform) {
+Grid* GenerateGrid(Vector2i32 dimensions, Transform2f transform) {
 	Grid* grid = (Grid*)malloc(sizeof(Grid));
 	if (grid == NULL) return;
 
@@ -30,7 +31,7 @@ void DestroyGrid(Grid* grid)
 	free(grid);
 }
 
-Vector2f GetCellCenter(const int cellIndex, Grid* grid)
+Vector2f GetCellCenter(Grid* grid, const int cellIndex)
 {
 	if (!grid) {
 		Log(LOG_ERR, "<Grid.c> (GetCellCenter) grid is invalid! Returning 0, 0.");
@@ -52,7 +53,7 @@ Vector2f GetCellCenter(const int cellIndex, Grid* grid)
 	return center;
 }
 
-Vector2f GetCellCenterVector(Vector2i8 position, Grid* grid)
+Vector2f GetCellCenterVector(Grid* grid, Vector2i32 position)
 {
 	if (!grid) {
 		Log(LOG_ERR, "<Grid.c> (GetCellCenterVector) grid is invalid! Returning 0, 0.");
@@ -67,6 +68,33 @@ Vector2f GetCellCenterVector(Vector2i8 position, Grid* grid)
 	Vector2f center = (Vector2f){ xCenter, yCenter};
 
 	return center;
+}
+
+UINT32 GetGridCenterIndex(Grid* grid)
+{
+	const UINT32 midX = (GlobalSceneSettings.dimensions.x - 1) / 2;
+	const UINT32 midY = (GlobalSceneSettings.dimensions.y - 1) / 2;
+	return (midX * GlobalSceneSettings.dimensions.x + midY);
+}
+
+Vector2i32 GetCellVectorFromIndex(Grid* grid, const int cellIndex)
+{
+	const UINT32 x = cellIndex % GlobalSceneSettings.dimensions.x;
+	const UINT32 y = cellIndex / GlobalSceneSettings.dimensions.y;
+	return (Vector2i32){x, y};
+}
+
+UINT32 GetCellIndexFromWorldPosition(Grid* grid, const Vector2f position)
+{
+	if (!grid) {
+		Log(LOG_ERR, "<Grid.h> (GetCellIndexFromWorldPosition) grid is invalid, returning 0!");
+		return 0;
+	}
+
+	const int xCell = floor(grid->transform.scale.x / position.x);
+	const int yCell = floor(grid->transform.scale.y / position.y);
+	
+	return xCell * yCell;
 }
 
 Vector2f GetCellSize(Grid* grid)

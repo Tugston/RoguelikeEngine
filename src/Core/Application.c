@@ -2,10 +2,14 @@
 
 #include "Logger.h"
 #include "../Scene/Scene.h"
+#include "../Scene/Grid.h"
+#include "../Scene/SceneSettings.h"
+#include "TextureAtlas.h"
+
+#include<stdlib.h>
 
 static EngineContext Engine_Context;
 
-static void LoadTextureAtlas(ApplicationConfig cnf);
 static void SetupCamera(Camera2D* camera, Vector2f offset);
 
 #ifdef EG_DEBUG
@@ -18,6 +22,9 @@ static void SetupCamera(Camera2D* camera, Vector2f offset);
 
 #ifdef EG_DEBUG
 static bool freeMode = false;
+static bool gridVisible = false;
+static Vector2f* cellPositions = NULL;
+static Vector2f cellSize = { 0, 0 };
 #endif
 
 void ApplicationStart(ApplicationConfig config)
@@ -30,13 +37,16 @@ void ApplicationStart(ApplicationConfig config)
 	InitWindow(config.windowSize.x, config.windowSize.y, config.applicationName);
 	SetTargetFPS(config.maxFrameRate);
 
-	LoadTextureAtlas(config);
+	Engine_Context.textureAtlas = InitializeTextureAtlas(config.textureSheetPath, config.texturePixelDimensions);
 
 	Engine_Context.camera = (Camera2D){ 0 };
 	SetupCamera(&Engine_Context.camera, config.windowSize);
 
+	//create the scene and grid tile scalings
 	Transform2f worldTrnsfrm = ZERO_TRNSFRM2_F;
-	worldTrnsfrm.scale = (Vector2f){ 6000, 6000 };
+	const float sceneScaleX = GlobalSceneSettings.dimensions.x * config.tileScaleFactor;
+	const float sceneScaleY = GlobalSceneSettings.dimensions.y * config.tileScaleFactor;
+	worldTrnsfrm.scale = (Vector2f){sceneScaleX, sceneScaleY};
 	Engine_Context.scene = CreateScene(worldTrnsfrm, true);
 
 	Log(LOG_MSG, "Application Started Successfully!\nCalling Game Start...\n--------------------------------------------");
@@ -46,8 +56,26 @@ void ApplicationStart(ApplicationConfig config)
 
 	Log(LOG_MSG, "--------------------------------------------\nGame Started Successfully!");
 
+	#ifdef EG_DEBUG
+		DebugApplicationStart(config);
+	#endif
+
 	ApplicationUpdate(config);
 }
+
+#ifdef EG_DEBUG
+void DebugApplicationStart(ApplicationConfig config)
+{
+	cellSize = Engine_Context.scene->grid->cellSize;
+	Transform2f trf = Engine_Context.scene->origin;
+	Log(LOG_MSG, "Scene Transform: Location(%f, %f), Rotation(%f, %f), Scale(%f, %f)", trf.location.x, trf.location.y, trf.rotation.x, trf.rotation.y, trf.scale.x, trf.scale.y);
+
+	cellPositions = malloc(sizeof(Vector2f*) * GlobalSceneSettings.area);
+
+	for (int i = 0; i < GlobalSceneSettings.area - 1; i++)
+		cellPositions[i] = GetCellCenter(Engine_Context.scene->grid, i);
+}
+#endif
 
 void ApplicationUpdate(ApplicationConfig config)
 {
@@ -59,7 +87,7 @@ void ApplicationUpdate(ApplicationConfig config)
 			config.update(&Engine_Context, dt);
 
 	#ifdef EG_DEBUG
-		DebugUpdate(config, dt);
+		DebugApplicationUpdate(config, dt);
 	#endif
 
 
@@ -67,10 +95,14 @@ void ApplicationUpdate(ApplicationConfig config)
 	}
 }
 
-void DebugUpdate(ApplicationConfig config, float dt)
+#ifdef EG_DEBUG
+void DebugApplicationUpdate(ApplicationConfig config, float dt)
 {
 	if (IsKeyPressed(KEY_F1))
 		freeMode = !freeMode;
+
+	if (IsKeyPressed(KEY_TAB))
+		gridVisible = !gridVisible;
 
 	if (freeMode)
 	{
@@ -84,11 +116,8 @@ void DebugUpdate(ApplicationConfig config, float dt)
 			Engine_Context.camera.offset.y += DEBUG_MOVE_SPEED * dt;
 	}
 }
+#endif
 
-void DebugApplicationDraw(ApplicationConfig config, float dt)
-{
-	DrawText("Debug Build, Press F1 for Settings.", 0, 0, 8, WHITE);
-}
 
 void ApplicationDraw(ApplicationConfig config, float deltaTime)
 {
@@ -100,30 +129,36 @@ void ApplicationDraw(ApplicationConfig config, float deltaTime)
 		config.draw(&Engine_Context, deltaTime);
 	EndMode2D();
 
-	// engine should handle UI stuff here
-	// also provide a UI function for the game, maybe?
-
 #ifdef EG_DEBUG
 	DebugApplicationDraw(config, deltaTime);
 #endif
 
+	// engine should handle UI stuff here
+	// also provide a UI function for the game, maybe?
+
 	EndDrawing();
 }
 
-static void LoadTextureAtlas(ApplicationConfig cnf)
+#ifdef EG_DEBUG
+void DebugApplicationDraw(ApplicationConfig config, float dt)
 {
-	//assign it to the engine context to be accessed anywhere in the game and designated spots in engine
-	Engine_Context.textureAtlas = LoadTexture(cnf.textureSheetPath);
+	BeginMode2D(Engine_Context.camera);
+	if (gridVisible)
+		for (int i = 0; i < GlobalSceneSettings.area; i++)
+		{
+			const Texture2D atlas = Engine_Context.textureAtlas.texture;
+			Rectangle destRec = (Rectangle){ cellPositions[i].x - (cellSize.x / 2), cellPositions[i].y - (cellSize.y / 2), cellSize.x, cellSize.y };
+			Rectangle srcRec = (Rectangle){ 320.f - 32.f, 320.f - 32.f, 32, 32 };
 
-	if (IsTextureValid(Engine_Context.textureAtlas))
-	{
-		Log(LOG_MSG, "Texture Atlas successfully loaded");
-		return;
-	}
+			DrawTexturePro(atlas, srcRec, destRec, (Vector2) { 0.f, 0.f }, 0.f, WHITE);
+		}
+	DrawRectangle(0, 0, 20, 20, RED);
+	EndMode2D();
 
-	Log(LOG_CRIT, "Texture Atlas failed to load");
-	return;
+	DrawRectangle(0, 0, 180, 10, BLACK);
+	DrawText("Debug Build, Press F1 for Settings.", 0, 0, 8, WHITE);
 }
+#endif
 
 void SetupCamera(Camera2D* camera, Vector2f offset)
 {

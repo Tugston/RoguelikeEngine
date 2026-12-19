@@ -6,7 +6,8 @@
 //All the simple customizable options to adjust the scene
 
 typedef struct SceneSettings {
-	Vector2i8 dimensions;
+	Vector2i32 dimensions;
+	Vector2i8 tilemapChunkSize;
 	int area;
 } SceneSettings;
 

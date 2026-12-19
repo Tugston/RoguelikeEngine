@@ -22,11 +22,12 @@ Scene* CreateScene(Transform2f sceneOrigin, bool centerGrid)
 	if (centerGrid)
 		scene->origin.location = (Vector2f){(sceneOrigin.scale.x / 2) * -1, (sceneOrigin.scale.y / 2) * -1};
 
-	scene->grid = GenerateGrid((Vector2i8){GlobalSceneSettings.dimensions.x, GlobalSceneSettings.dimensions.y}, scene->origin);
+	scene->grid = GenerateGrid(GlobalSceneSettings.dimensions, scene->origin);
 
 	Log(LOG_MSG, "Scene Successfully Created");
 	return scene;
 }
+
 
 void UnloadScene(Scene* scene)
 {

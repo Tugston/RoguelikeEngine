@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?> 
+<AutoVisualizer xmlns="http://schemas.microsoft.com/vstudio/debugger/natvis/2010">
+	<Type Name="IntDynArr">
+		<DisplayString>{{size={_size}, capacity={_maxCapacity}}}</DisplayString>
+		<Expand>
+			<Item Name="[size]" ExcludeView="simple">_size</Item>
+			<Item Name="[capacity]" ExcludeView="simple">_maxCapacity</Item>
+			<Synthetic Name="[items]">
+				<DisplayString>{{ count={_size} }}</DisplayString>
+				<Expand>
+					<ArrayItems>
+						<Size>_size</Size>
+						<ValuePointer>_data</ValuePointer>
+					</ArrayItems>
+				</Expand>
+			</Synthetic>
+		</Expand>
+	</Type>
+	<Type Name="TileDynArr">
+		<DisplayString>{{size={_size}, capacity={_maxCapacity}}}</DisplayString>
+		<Expand>
+			<Item Name="[size]" ExcludeView="simple">_size</Item>
+			<Item Name="[capacity]" ExcludeView="simple">_maxCapacity</Item>
+			<Synthetic Name="[items]">
+				<DisplayString>{{ count={_size} }}</DisplayString>
+				<Expand>
+					<ArrayItems>
+						<Size>_size</Size>
+						<ValuePointer>_data</ValuePointer>
+					</ArrayItems>
+				</Expand>
+			</Synthetic>
+		</Expand>
+	</Type>
+	<Type Name="TileLayerDynArr">
+		<DisplayString>{{size={_size}, capacity={_maxCapacity}}}</DisplayString>
+		<Expand>
+			<Item Name="[size]" ExcludeView="simple">_size</Item>
+			<Item Name="[capacity]" ExcludeView="simple">_maxCapacity</Item>
+			<Synthetic Name="[items]">
+				<DisplayString>{{ count={_size} }}</DisplayString>
+				<Expand>
+					<ArrayItems>
+						<Size>_size</Size>
+						<ValuePointer>_data</ValuePointer>
+					</ArrayItems>
+				</Expand>
+			</Synthetic>
+		</Expand>
+	</Type>
+</AutoVisualizer>

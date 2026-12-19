@@ -17,7 +17,7 @@ typedef struct Grid {
 /// <param name="dimensions">X and Y cell count for the size of the grid</param>
 /// <param name="transform">World transform offset for the grid to adjust the position of everything</param>
 /// <returns>A completed and setup grid pointer</returns>
-Grid* GenerateGrid(Vector2i8 dimensions, Transform2f transform);
+Grid* GenerateGrid(Vector2i32 dimensions, Transform2f transform);
 
 /// <summary>
 /// Frees all the grid memory.
@@ -31,7 +31,7 @@ void DestroyGrid(Grid* grid);
 /// <param name="cellIndex">The index of the cell in the 1d array</param>
 /// <param name="grid">The Scene grid</param>
 /// <returns>The window position of the center of the cell</returns>
-Vector2f GetCellCenter(const int cellIndex, Grid* grid);
+Vector2f GetCellCenter(Grid* grid, const int cellIndex);
 
 /// <summary>
 /// Returns the center of the cell given the position of the cell in a 2d grid space. Calculates the 2d array position and the offset for the given cell position.
@@ -39,6 +39,12 @@ Vector2f GetCellCenter(const int cellIndex, Grid* grid);
 /// <param name="position">The 2d grid position of the cell</param>
 /// <param name="grid">The Scene grid</param>
 /// <returns>The window position of the center of the cell</returns>
-Vector2f GetCellCenterVector(Vector2i8 position, Grid* grid);
+Vector2f GetCellCenterVector(Grid* grid, Vector2i32 position);
+
+UINT32 GetGridCenterIndex(Grid* grid);
+
+Vector2i32 GetCellVectorFromIndex(Grid* grid, const int cellIndex);
+
+UINT32 GetCellIndexFromWorldPosition(Grid* grid, const Vector2f position);
 
 #endif
